@@ -1,0 +1,65 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/apartados" text=""></ion-back-button>
+    </ion-buttons>
+    <ion-title>Ticket</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="auth-content">
+  @if (apartado(); as a) {
+    <div class="ticket">
+      <div class="ticket-cabecera">
+        <span class="marca-ticket">DRESSY</span>
+        <span [class]="claseEstado(a.estado)">{{ etiqueta(a.estado) }}</span>
+      </div>
+
+      @if (qr()) {
+        <img class="qr" [src]="qr()" [alt]="'Código QR del apartado ' + a.folio" width="220" height="220" />
+      }
+      <p class="folio">{{ a.folio }}</p>
+      <p class="nota centro">Muestra este código en tienda para recoger tu prenda.</p>
+
+      <ul class="perfil-lista">
+        <li><span>Prenda</span><strong>{{ a.producto }}</strong></li>
+        <li><span>Talla / color</span><strong>{{ a.talla }} · {{ a.color }}</strong></li>
+        <li><span>Cantidad</span><strong>{{ a.cantidad }}</strong></li>
+        <li><span>Total a pagar en tienda</span><strong>{{ a.total | currency: 'MXN' : 'symbol-narrow' }}</strong></li>
+        <li><span>Apartado el</span><strong>{{ a.fecha_apartado }}</strong></li>
+        <li><span>Recoger antes del</span><strong>{{ a.fecha_limite }}</strong></li>
+        @if (esEmpleado()) {
+          <li><span>Cliente</span><strong>{{ a.cliente }}</strong></li>
+        }
+      </ul>
+
+      @if (sinConexion()) {
+        <p class="nota">Sin conexión: este ticket se cargó desde tu celular.</p>
+      }
+      @if (error()) {
+        <p class="error">{{ error() }}</p>
+      }
+
+      @if (esEmpleado() && siguiente(); as sig) {
+        <ion-button expand="block" (click)="cambiar(sig)" [disabled]="procesando() || sinConexion()">
+          Marcar como "{{ sig }}"
+        </ion-button>
+      }
+      @if (a.estado === 'Pendiente' || (esEmpleado() && a.estado === 'Listo para recoger')) {
+        <ion-button expand="block" fill="outline" class="peligro" (click)="cambiar('Cancelado')" [disabled]="procesando() || sinConexion()">
+          Cancelar apartado
+        </ion-button>
+      }
+      <p class="credito">QR generado en tu celular: funciona sin internet.</p>
+    </div>
+  } @else {
+    <div class="tarjeta" style="margin-top: 24px">
+      @if (cargando()) {
+        <p class="sub">Cargando ticket...</p>
+      } @else {
+        <p class="error">{{ error() || 'No se encontró el ticket' }}</p>
+        <ion-button expand="block" (click)="cargar()">Reintentar</ion-button>
+      }
+    </div>
+  }
+</ion-content>

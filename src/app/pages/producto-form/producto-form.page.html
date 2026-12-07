@@ -1,0 +1,92 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/catalogo" text=""></ion-back-button>
+    </ion-buttons>
+    <ion-title>{{ editando ? 'Editar producto' : 'Nuevo producto' }}</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="auth-content">
+  <div class="tarjeta sin-hero">
+    <form (ngSubmit)="guardar()">
+      <!-- Foto: Cloudinary -->
+      <div class="foto-form">
+        <div class="marco-foto">
+          @if (form.imagen_url) {
+            <img [src]="cloudinary.optimizar(form.imagen_url, 400)" (error)="fotoRespaldo($event)" alt="Foto de la prenda" />
+            <span class="lapiz"><ion-icon name="pencil" aria-hidden="true"></ion-icon></span>
+          } @else {
+            <ion-icon name="image-outline" aria-hidden="true"></ion-icon>
+          }
+        </div>
+        <h2>{{ editando ? 'Editar prenda' : 'Agregar prenda' }}</h2>
+        <p class="sub">Los cambios se reflejan al momento en el catálogo.</p>
+        <input #archivo type="file" accept="image/*" hidden (change)="fotoElegida($event)" />
+        @if (camara.nativa) {
+          <div class="botones-foto">
+            <ion-button fill="outline" (click)="tomarFoto()" [disabled]="subiendo() || !cloudinary.configurado">
+              <ion-icon slot="start" name="camera-outline"></ion-icon>
+              Tomar foto
+            </ion-button>
+            <ion-button fill="outline" (click)="elegirGaleria()" [disabled]="subiendo() || !cloudinary.configurado">
+              <ion-icon slot="start" name="images-outline"></ion-icon>
+              Galería
+            </ion-button>
+          </div>
+        } @else {
+          <ion-button fill="outline" (click)="archivo.click()" [disabled]="subiendo() || !cloudinary.configurado">
+            <ion-icon slot="start" name="camera-outline"></ion-icon>
+            Tomar o elegir foto
+          </ion-button>
+        }
+        @if (subiendo()) {
+          <p class="nota">Subiendo a la nube...</p>
+        }
+        @if (!cloudinary.configurado) {
+          <p class="nota">Configura Cloudinary en environment.ts para subir fotos. Mientras, puedes pegar una URL.</p>
+        }
+      </div>
+
+      <ion-input label="Nombre de la prenda" labelPlacement="floating" fill="outline" name="nombre" maxlength="120" [(ngModel)]="form.nombre"></ion-input>
+
+      <ion-textarea label="Descripción" labelPlacement="floating" fill="outline" name="descripcion" maxlength="600" [autoGrow]="true" [(ngModel)]="form.descripcion"></ion-textarea>
+
+      <ion-input label="Precio (MXN)" labelPlacement="floating" fill="outline" type="number" inputmode="decimal" min="1" name="precio" [(ngModel)]="form.precio"></ion-input>
+
+      <ion-select label="Categoría" labelPlacement="floating" fill="outline" name="categoria" interface="action-sheet" [(ngModel)]="form.id_categoria">
+        @for (c of categorias(); track c.id_categoria) {
+          <ion-select-option [value]="c.id_categoria">{{ c.nombre }}</ion-select-option>
+        }
+      </ion-select>
+
+      <ion-input label="URL de la foto (opcional)" labelPlacement="floating" fill="outline" type="url" name="imagen_url" maxlength="400" [(ngModel)]="form.imagen_url"></ion-input>
+
+      <h4 class="paso">Tallas, colores y existencias</h4>
+      @for (v of form.variantes; track $index; let i = $index) {
+        <div class="variante-fila">
+          <ion-input fill="outline" placeholder="Talla" [name]="'talla' + i" maxlength="10" [(ngModel)]="v.talla"></ion-input>
+          <ion-input fill="outline" placeholder="Color" [name]="'color' + i" maxlength="30" [(ngModel)]="v.color"></ion-input>
+          <ion-input fill="outline" placeholder="Pzas" type="number" inputmode="numeric" min="0" [name]="'stock' + i" [(ngModel)]="v.stock"></ion-input>
+          <ion-button fill="clear" (click)="quitarVariante(i)" [disabled]="form.variantes.length === 1" aria-label="Quitar">
+            <ion-icon slot="icon-only" name="trash-outline"></ion-icon>
+          </ion-button>
+        </div>
+      }
+      <ion-button fill="clear" size="small" (click)="agregarVariante()">
+        <ion-icon slot="start" name="add"></ion-icon> Agregar talla/color
+      </ion-button>
+
+      @if (error()) {
+        <p class="error">{{ error() }}</p>
+      }
+
+      <ion-button expand="block" type="submit" [disabled]="guardando() || subiendo() || cargando()">
+        {{ guardando() ? 'Guardando...' : editando ? 'Guardar cambios' : 'Agregar prenda' }}
+      </ion-button>
+      @if (editando) {
+        <ion-button expand="block" fill="outline" class="peligro" (click)="eliminar()">Eliminar producto</ion-button>
+      }
+    </form>
+  </div>
+</ion-content>

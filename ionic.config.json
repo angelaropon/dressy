@@ -1,0 +1,7 @@
+{
+  "name": "dressy",
+  "integrations": {
+    "capacitor": {}
+  },
+  "type": "angular"
+}

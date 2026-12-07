@@ -1,0 +1,128 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button [defaultHref]="soloLectura ? '/perfil' : '/registro'" text=""></ion-back-button>
+    </ion-buttons>
+    <ion-title>Aviso de privacidad</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="auth-content">
+  <div class="aviso">
+    <div class="aviso-cabecera">
+      <span class="sello"><ion-icon name="shield-checkmark-outline" aria-hidden="true"></ion-icon></span>
+      <div>
+        <h2>Tu privacidad importa</h2>
+        <p class="version">Versión 1.1 · Octubre 2026</p>
+      </div>
+    </div>
+
+    <section class="seccion">
+      <span class="num">1</span>
+      <div>
+        <h3>Responsable del tratamiento</h3>
+        <p>
+          DRESSY es una aplicación móvil para el apartado de ropa, desarrollada como
+          proyecto académico por Angela Guadalupe Ropón. Ella es la responsable del
+          tratamiento de tus datos personales, conforme a la Ley Federal de Protección
+          de Datos Personales en Posesión de los Particulares.
+        </p>
+      </div>
+    </section>
+
+    <section class="seccion">
+      <span class="num">2</span>
+      <div>
+        <h3>Datos personales que recabamos</h3>
+        <ul>
+          <li>Nombre completo.</li>
+          <li>Correo electrónico.</li>
+          <li>Teléfono celular.</li>
+          <li>Contraseña (se guarda cifrada, nunca en texto plano).</li>
+          <li>Información de tus apartados: prendas, talla, color, cantidad, folio y estado.</li>
+        </ul>
+        <p>No recabamos datos personales sensibles.</p>
+      </div>
+    </section>
+
+    <section class="seccion">
+      <span class="num">3</span>
+      <div>
+        <h3>Para qué usamos tus datos</h3>
+        <ul>
+          <li>Crear y administrar tu cuenta.</li>
+          <li>Permitirte iniciar sesión.</li>
+          <li>Registrar tus apartados y generar tus tickets digitales con código QR.</li>
+          <li>Identificarte cuando recojas tu pedido en la tienda.</li>
+          <li>Informarte o contactarte sobre el estado de tus apartados.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="seccion">
+      <span class="num">4</span>
+      <div>
+        <h3>Transferencia de datos</h3>
+        <p>
+          Tus datos no se venden ni se comparten con terceros. Solo pueden consultarlos
+          el personal autorizado de la tienda para gestionar tus apartados.
+        </p>
+      </div>
+    </section>
+
+    <section class="seccion">
+      <span class="num">5</span>
+      <div>
+        <h3>Tus derechos (ARCO)</h3>
+        <p>
+          Tienes derecho a Acceder a tus datos, Rectificarlos si son incorrectos,
+          Cancelarlos y Oponerte a su uso. Dentro de la app, en la sección
+          "Mi perfil", puedes consultar tus datos, editar tu nombre y teléfono, y
+          eliminar tu cuenta. Para oponerte a un uso de tus datos, escribe al correo
+          de contacto indicado abajo.
+        </p>
+      </div>
+    </section>
+
+    <section class="seccion">
+      <span class="num">6</span>
+      <div>
+        <h3>Contacto</h3>
+        <p>soporte.dressy@correo.com</p>
+      </div>
+    </section>
+
+    <section class="seccion">
+      <span class="num">7</span>
+      <div>
+        <h3>Consentimiento</h3>
+        <p>
+          Al aceptar este aviso confirmas que lo leíste y que autorizas el tratamiento
+          de tus datos para las finalidades descritas. Guardamos la fecha y la versión
+          del aviso que aceptaste como constancia de tu consentimiento.
+        </p>
+      </div>
+    </section>
+
+    <section class="seccion">
+      <span class="num">8</span>
+      <div>
+        <h3>Cambios al aviso</h3>
+        <p>Si este aviso cambia, se publicará la nueva versión dentro de la aplicación.</p>
+      </div>
+    </section>
+  </div>
+</ion-content>
+
+<ion-footer class="ion-no-border pie-aviso">
+  <ion-toolbar>
+    <div class="botones-aviso">
+      @if (soloLectura) {
+        <ion-button class="ancho" (click)="volver()">Entendido</ion-button>
+      } @else {
+        <ion-button fill="outline" (click)="responder(false)">No acepto</ion-button>
+        <ion-button (click)="responder(true)">Acepto</ion-button>
+      }
+    </div>
+  </ion-toolbar>
+</ion-footer>

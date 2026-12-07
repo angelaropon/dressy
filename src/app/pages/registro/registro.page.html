@@ -1,0 +1,136 @@
+<ion-content class="auth-content">
+  <div class="hero">
+    <svg class="gancho" viewBox="0 0 64 38" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M26.5 8a5.5 5.5 0 1 1 5.5 5.5v3"/><path d="M32 16.5 4 34h56z"/></svg>
+    <h1 class="marca">DRESSY</h1>
+    <p class="lema">Aparta tu ropa desde el celular</p>
+  </div>
+
+  <div class="tarjeta">
+    <h2>Crea tu cuenta</h2>
+    <p class="sub">Solo te tomará un minuto.</p>
+
+    <form (ngSubmit)="registrarse()">
+      <ion-input
+        label="Nombre completo"
+        labelPlacement="floating"
+        fill="outline"
+        name="nombre"
+        autocomplete="name"
+        maxlength="100"
+        [(ngModel)]="nombre"
+      >
+        <ion-icon slot="start" name="person-outline" aria-hidden="true"></ion-icon>
+      </ion-input>
+
+      <ion-input
+        label="Correo electrónico"
+        labelPlacement="floating"
+        fill="outline"
+        type="email"
+        name="correo"
+        autocomplete="email"
+        maxlength="150"
+        [(ngModel)]="correo"
+        (ionBlur)="tocadoCorreo = true"
+      >
+        <ion-icon slot="start" name="mail-outline" aria-hidden="true"></ion-icon>
+      </ion-input>
+      @if (tocadoCorreo && errorCorreo) {
+        <small class="campo-error">{{ errorCorreo }}</small>
+      }
+
+      <ion-input
+        label="Teléfono celular (10 dígitos)"
+        labelPlacement="floating"
+        fill="outline"
+        type="tel"
+        inputmode="numeric"
+        name="telefono"
+        autocomplete="tel"
+        maxlength="14"
+        [(ngModel)]="telefono"
+        (ionBlur)="tocadoTelefono = true"
+      >
+        <ion-icon slot="start" name="call-outline" aria-hidden="true"></ion-icon>
+      </ion-input>
+      @if (tocadoTelefono && errorTelefono) {
+        <small class="campo-error">{{ errorTelefono }}</small>
+      }
+
+      <ion-input
+        label="Contraseña"
+        labelPlacement="floating"
+        fill="outline"
+        type="password"
+        name="contrasena"
+        autocomplete="new-password"
+        maxlength="72"
+        [(ngModel)]="contrasena"
+      >
+        <ion-icon slot="start" name="lock-closed-outline" aria-hidden="true"></ion-icon>
+        <ion-input-password-toggle slot="end"></ion-input-password-toggle>
+      </ion-input>
+
+      @if (contrasena) {
+        <div class="fuerza" [attr.data-n]="fuerza">
+          <div class="barras">
+            @for (i of [1, 2, 3, 4]; track i) {
+              <span [class.on]="fuerza >= i"></span>
+            }
+          </div>
+          <small>Seguridad: {{ fuerzaTexto }}</small>
+        </div>
+
+        <ul class="requisitos">
+          @for (r of reqs; track r.texto) {
+            <li [class.ok]="r.ok">
+              <ion-icon [name]="r.ok ? 'checkmark-circle' : 'ellipse-outline'" aria-hidden="true"></ion-icon>
+              {{ r.texto }}
+            </li>
+          }
+        </ul>
+      }
+
+      <ion-input
+        label="Confirmar contraseña"
+        labelPlacement="floating"
+        fill="outline"
+        type="password"
+        name="confirmar"
+        autocomplete="new-password"
+        maxlength="72"
+        [(ngModel)]="confirmar"
+      >
+        <ion-icon slot="start" name="shield-checkmark-outline" aria-hidden="true"></ion-icon>
+        <ion-input-password-toggle slot="end"></ion-input-password-toggle>
+      </ion-input>
+
+      <div class="consentimiento">
+        <ion-checkbox
+          name="acepto"
+          labelPlacement="end"
+          justify="start"
+          [(ngModel)]="acepto"
+        >
+          Acepto el aviso de privacidad y el uso de mis datos personales
+        </ion-checkbox>
+        <a routerLink="/aviso">Leer aviso de privacidad</a>
+      </div>
+
+      @if (error) {
+        <p class="error">{{ error }}</p>
+      }
+
+      <ion-button expand="block" type="submit" [disabled]="cargando">
+        @if (cargando) {
+          <ion-spinner name="crescent"></ion-spinner>
+        }
+        {{ cargando ? 'Registrando...' : 'Crear cuenta' }}
+      </ion-button>
+    </form>
+
+    <p class="enlace">
+      ¿Ya tienes cuenta? <a routerLink="/login">Inicia sesión</a>
+    </p>
+  </div>
+</ion-content>

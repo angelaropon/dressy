@@ -1,0 +1,156 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/home" text=""></ion-back-button>
+    </ion-buttons>
+    <ion-title>{{ titulo() }}</ion-title>
+    @if (esEmpleado()) {
+      <ion-buttons slot="end">
+        <ion-button (click)="escaner.escanearYAbrir()" aria-label="Escanear ticket QR">
+          <ion-icon slot="icon-only" name="qr-code-outline"></ion-icon>
+        </ion-button>
+      </ion-buttons>
+    }
+  </ion-toolbar>
+
+  @if (esEmpleado()) {
+    <ion-toolbar>
+      <ion-segment class="segmento-dressy" [value]="vista()" (ionChange)="cambiarVista($event.detail.value)">
+        <ion-segment-button value="clientes"><ion-label>Clientes</ion-label></ion-segment-button>
+        <ion-segment-button value="mios"><ion-label>Míos</ion-label></ion-segment-button>
+      </ion-segment>
+    </ion-toolbar>
+    @if (vista() === 'clientes') {
+      <ion-toolbar>
+        <ion-searchbar
+          placeholder="Buscar folio, cliente o prenda"
+          [value]="busqueda()"
+          (ionInput)="busqueda.set($any($event).detail.value ?? '')"
+          [debounce]="200"
+        ></ion-searchbar>
+      </ion-toolbar>
+    }
+  }
+</ion-header>
+
+<ion-content class="auth-content">
+  <ion-refresher slot="fixed" (ionRefresh)="cargar($event)">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+
+  <!-- Resumen -->
+  @if (base().length) {
+    <div class="resumen-apartados">
+      @if (esEmpleado()) {
+        <div>
+          <small>Pendientes</small>
+          <strong>{{ cuantos('Pendiente') }}</strong>
+        </div>
+        <div>
+          <small>Listos</small>
+          <strong>{{ cuantos('Listo para recoger') }}</strong>
+        </div>
+        <div>
+          <small>Entregados</small>
+          <strong>{{ cuantos('Entregado') }}</strong>
+        </div>
+      } @else {
+        <div>
+          <small>Activos</small>
+          <strong>{{ cuantos('Pendiente') + cuantos('Listo para recoger') }}</strong>
+        </div>
+        <div>
+          <small>Listos para recoger</small>
+          <strong>{{ cuantos('Listo para recoger') }}</strong>
+        </div>
+        <div>
+          <small>Recogidos</small>
+          <strong>{{ cuantos('Entregado') }}</strong>
+        </div>
+      }
+    </div>
+
+    <div class="chips filtros-estado">
+      @for (f of filtros(); track f.id) {
+        <ion-chip [class.activo]="filtro() === f.id" (click)="filtro.set(f.id)">
+          {{ f.texto }} <span class="contador">{{ cuantos(f.id) }}</span>
+        </ion-chip>
+      }
+    </div>
+  }
+
+  @if (error()) {
+    <p class="error aviso-lista">{{ error() }}</p>
+  }
+
+  @if (cargando() && !apartados().length) {
+    <div class="vacio"><ion-spinner name="crescent"></ion-spinner></div>
+  } @else if (!base().length && !error()) {
+    <div class="vacio-bonito">
+      <div class="circulo"><ion-icon name="receipt-outline" aria-hidden="true"></ion-icon></div>
+      <h3>{{ esEmpleado() && vista() === 'clientes' ? 'Sin apartados de clientes' : 'Aún no tienes apartados' }}</h3>
+      <p>
+        {{ esEmpleado() && vista() === 'clientes'
+          ? 'Cuando un cliente aparte una prenda, aparecerá aquí.'
+          : 'Elige una prenda del catálogo, apártala y recógela en tienda con tu código QR.' }}
+      </p>
+      @if (!(esEmpleado() && vista() === 'clientes')) {
+        <ion-button routerLink="/catalogo">Explorar catálogo</ion-button>
+      }
+    </div>
+  } @else if (!visibles().length) {
+    <div class="vacio-bonito">
+      <p>No hay apartados con ese filtro.</p>
+    </div>
+  }
+
+  <ng-template #tarjeta let-a>
+    <a class="ticket-card" [routerLink]="['/ticket', a.folio]" [class]="'ticket-card borde-' + a.estado.toLowerCase().split(' ')[0]">
+      <img [src]="cloudinary.optimizar(a.imagen_url, 220)" (error)="fotoRespaldo($event)" [alt]="a.producto" />
+      <div class="cuerpo">
+        <div class="arriba">
+          <strong>{{ a.producto }}</strong>
+          <ion-icon name="chevron-forward" aria-hidden="true"></ion-icon>
+        </div>
+        <div class="etiquetas">
+          <span>Talla {{ a.talla }}</span>
+          <span>{{ a.color }}</span>
+          <span>{{ a.cantidad }} {{ a.cantidad === 1 ? 'pza' : 'pzas' }}</span>
+        </div>
+        @if (esEmpleado() && vista() === 'clientes') {
+          <small class="cliente">{{ a.cliente }}</small>
+        }
+        <small class="folio">{{ a.folio }}</small>
+        @if (a.estado === 'Pendiente' || a.estado === 'Listo para recoger') {
+          <small class="limite"><ion-icon name="time-outline" aria-hidden="true"></ion-icon> Recoger antes del {{ a.fecha_limite }}</small>
+        } @else {
+          <small class="limite">Apartado el {{ a.fecha_apartado }}</small>
+        }
+        <div class="abajo">
+          <span [class]="claseEstado(a.estado)"><ion-icon [name]="icono(a.estado)" aria-hidden="true"></ion-icon> {{ etiqueta(a.estado) }}</span>
+          <b>{{ a.total | currency: 'MXN' : 'symbol-narrow' }}</b>
+        </div>
+      </div>
+    </a>
+  </ng-template>
+
+  @if (activos().length) {
+    <h3 class="titulo-grupo">Activos</h3>
+    <div class="lista-apartados">
+      @for (a of activos(); track a.folio) {
+        <ng-container *ngTemplateOutlet="tarjeta; context: { $implicit: a }"></ng-container>
+      }
+    </div>
+  }
+
+  @if (historial().length) {
+    <h3 class="titulo-grupo">Historial</h3>
+    <div class="lista-apartados historial">
+      @for (a of historial(); track a.folio) {
+        <ng-container *ngTemplateOutlet="tarjeta; context: { $implicit: a }"></ng-container>
+      }
+    </div>
+  }
+</ion-content>
+
+<app-nav-inferior activo="apartados"></app-nav-inferior>

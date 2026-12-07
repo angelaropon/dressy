@@ -1,0 +1,56 @@
+<ion-content class="auth-content fondo-ondas">
+  <div class="hero">
+    <svg class="gancho" viewBox="0 0 64 38" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M26.5 8a5.5 5.5 0 1 1 5.5 5.5v3"/><path d="M32 16.5 4 34h56z"/></svg>
+    <h1 class="marca">DRESSY</h1>
+    <p class="lema">Aparta tu ropa desde el celular</p>
+  </div>
+
+  <div class="tarjeta">
+    <h2>Inicia sesión</h2>
+    <p class="sub">Accede a tu cuenta y gestiona tus apartados.</p>
+
+    <form (ngSubmit)="iniciarSesion()">
+      <ion-input
+        label="Correo electrónico"
+        labelPlacement="floating"
+        fill="outline"
+        type="email"
+        name="correo"
+        autocomplete="email"
+        maxlength="150"
+        [(ngModel)]="correo"
+      >
+        <ion-icon slot="start" name="mail-outline" aria-hidden="true"></ion-icon>
+      </ion-input>
+
+      <ion-input
+        label="Contraseña"
+        labelPlacement="floating"
+        fill="outline"
+        type="password"
+        name="contrasena"
+        autocomplete="current-password"
+        maxlength="72"
+        [(ngModel)]="contrasena"
+      >
+        <ion-icon slot="start" name="lock-closed-outline" aria-hidden="true"></ion-icon>
+        <ion-input-password-toggle slot="end"></ion-input-password-toggle>
+      </ion-input>
+
+      @if (error) {
+        <p class="error">{{ error }}</p>
+      }
+
+      <ion-button expand="block" type="submit" [disabled]="cargando">
+        @if (cargando) {
+          <ion-spinner name="crescent"></ion-spinner>
+        }
+        {{ cargando ? 'Entrando...' : 'Entrar' }}
+      </ion-button>
+    </form>
+
+    <p class="enlace">
+      ¿No tienes cuenta? <a routerLink="/registro">Regístrate</a>
+    </p>
+  </div>
+</ion-content>

@@ -1,0 +1,164 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/catalogo" text=""></ion-back-button>
+    </ion-buttons>
+    <ion-title>Detalle</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="auth-content">
+  @if (producto(); as p) {
+    <div class="foto-marco">
+      <img class="foto-detalle" [src]="cloudinary.optimizar(p.imagen_url, 800)" [alt]="p.nombre" (error)="fotoRespaldo($event)" />
+      @if (!esEmpleado()) {
+        <button
+          type="button"
+          class="btn-corazon"
+          (click)="favoritos.alternar(p.id_producto)"
+          [attr.aria-label]="favoritos.es(p.id_producto) ? 'Quitar de favoritos' : 'Agregar a favoritos'"
+        >
+          <ion-icon [name]="favoritos.es(p.id_producto) ? 'heart' : 'heart-outline'"></ion-icon>
+        </button>
+      }
+    </div>
+
+    <div class="detalle-cuerpo">
+      <h2>{{ p.nombre }}</h2>
+      <p class="precio">
+        {{ p.precio | currency: 'MXN' : 'symbol-narrow' }}
+        @if (precioUsd(); as usd) {
+          <span class="usd">≈ {{ usd | currency: 'USD' }} USD</span>
+        }
+      </p>
+      @if (p.descripcion) {
+        <p class="descripcion">{{ p.descripcion }}</p>
+      }
+
+      <h4 class="paso">Talla</h4>
+      <div class="opciones">
+        @for (t of tallas(); track t) {
+          <button type="button" class="opcion" [class.activo]="t === tallaSel()" (click)="elegirTalla(t)">{{ t }}</button>
+        }
+      </div>
+
+      <h4 class="paso">Color <small>· {{ colorSel() }}</small></h4>
+      <div class="colores">
+        @for (c of colores(); track c) {
+          <button
+            type="button"
+            class="muestra"
+            [style.background]="hex(c)"
+            [class.activo]="c === colorSel()"
+            [class.sin-stock]="stockDe(c) === 0"
+            [attr.aria-label]="c + (stockDe(c) === 0 ? ' (agotado)' : '')"
+            [title]="c"
+            (click)="elegirColor(c)"
+          ></button>
+        }
+      </div>
+
+      @if (variante(); as v) {
+        <div class="fila-stock">
+          <span class="chip-stock" [class.agotado]="v.stock === 0">
+            {{ v.stock === 0 ? 'Agotado' : 'Disponibles: ' + v.stock }}
+          </span>
+          @if (v.stock > 0) {
+            <div class="stepper">
+              <button type="button" (click)="cambiarCantidad(-1)" [disabled]="cantidad() <= 1" aria-label="Menos">−</button>
+              <strong>{{ cantidad() }}</strong>
+              <button type="button" (click)="cambiarCantidad(1)" [disabled]="cantidad() >= maxCantidad()" aria-label="Más">+</button>
+            </div>
+          }
+        </div>
+        @if (v.stock > 0 && cantidad() > 1) {
+          <p class="nota">Total: {{ p.precio * cantidad() | currency: 'MXN' : 'symbol-narrow' }}</p>
+        }
+      }
+      @if (tasaUsd()) {
+        <p class="credito">Tipo de cambio: <a href="https://www.exchangerate-api.com" target="_blank">Rates By Exchange Rate API</a></p>
+      }
+    </div>
+
+    <div class="tarjeta">
+      <h2>Reseñas</h2>
+      <p class="sub">Opiniones en tiempo real (Firebase Cloud Firestore).</p>
+
+      @if (resenasSrv.configurado) {
+        <div class="estrellas-form">
+          @for (n of [1, 2, 3, 4, 5]; track n) {
+            <button type="button" (click)="estrellas = n" [attr.aria-label]="n + ' estrellas'">
+              <ion-icon [name]="n <= estrellas ? 'star' : 'star-outline'"></ion-icon>
+            </button>
+          }
+        </div>
+        <ion-textarea
+          fill="outline"
+          placeholder="¿Qué te pareció esta prenda?"
+          [(ngModel)]="comentario"
+          [counter]="true"
+          maxlength="300"
+          [autoGrow]="true"
+        ></ion-textarea>
+        <ion-button expand="block" fill="outline" (click)="publicarResena()" [disabled]="publicando() || !estrellas || comentario.trim().length < 3">
+          {{ publicando() ? 'Publicando...' : 'Publicar reseña' }}
+        </ion-button>
+      }
+
+      @if (errorResenas()) {
+        <p class="nota">{{ errorResenas() }}</p>
+      }
+
+      <ul class="lista-resenas">
+        @for (r of resenas(); track r.id) {
+          <li>
+            <div class="cabecera-resena">
+              <strong>{{ r.autor }}</strong>
+              <span class="estrellas">{{ '★'.repeat(r.estrellas) }}{{ '☆'.repeat(5 - r.estrellas) }}</span>
+            </div>
+            <p>{{ r.comentario }}</p>
+            @if (r.fecha) {
+              <small>{{ r.fecha | date: 'dd/MM/yyyy HH:mm' }}</small>
+            }
+          </li>
+        } @empty {
+          @if (resenasSrv.configurado && !errorResenas()) {
+            <li class="sin-resenas">Sé la primera persona en opinar.</li>
+          }
+        }
+      </ul>
+    </div>
+  } @else {
+    <div class="tarjeta" style="margin-top: 24px">
+      @if (cargando()) {
+        <p class="sub">Cargando prenda...</p>
+      } @else {
+        <p class="error">{{ error() || 'No se encontró la prenda' }}</p>
+      }
+    </div>
+  }
+
+  @if (confirmando(); as c) {
+    <div class="confirmar-fondo" (click)="confirmando.set(null)">
+      <div class="confirmar-caja" role="dialog" aria-modal="true" aria-labelledby="titulo-confirmar" (click)="$event.stopPropagation()">
+        <ion-icon name="bag-handle-outline" aria-hidden="true"></ion-icon>
+        <h3 id="titulo-confirmar">Confirmar apartado</h3>
+        <p>{{ c.cantidad }} × {{ c.nombre }}<br />(Talla {{ c.talla }}, {{ c.color }}).<br />Tendrás 3 días para recogerlo en tienda.</p>
+        <div class="botones">
+          <ion-button fill="outline" (click)="confirmando.set(null)">Cancelar</ion-button>
+          <ion-button (click)="confirmarApartado()">Apartar</ion-button>
+        </div>
+      </div>
+    </div>
+  }
+</ion-content>
+
+@if (producto(); as p) {
+  <ion-footer class="ion-no-border pie-accion">
+    <ion-toolbar>
+      <ion-button expand="block" (click)="apartar()" [disabled]="apartando() || !variante() || variante()!.stock === 0">
+        {{ apartando() ? 'Apartando...' : (variante()?.stock === 0 ? 'Agotado' : 'Apartar') }}
+      </ion-button>
+    </ion-toolbar>
+  </ion-footer>
+}

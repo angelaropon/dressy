@@ -1,0 +1,213 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      @if (vista === 'menu') {
+        <ion-back-button defaultHref="/home" text=""></ion-back-button>
+      } @else {
+        <ion-button (click)="irA('menu')" aria-label="Regresar">
+          <ion-icon slot="icon-only" name="arrow-back"></ion-icon>
+        </ion-button>
+      }
+    </ion-buttons>
+    <ion-title>{{ titulo }}</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="auth-content">
+  @if (perfil) {
+    <div class="hero hero-chico">
+      <div class="avatar">{{ inicial }}</div>
+      <h1 class="nombre-hero">{{ perfil.nombre }}</h1>
+      @if (vista === 'menu') {
+        <p class="lema">{{ perfil.rol === 'empleado' ? 'Personal de tienda' : 'Cliente' }}</p>
+      }
+    </div>
+
+    @switch (vista) {
+      @case ('menu') {
+        <div class="tarjeta">
+          <ul class="menu-perfil">
+            <li>
+              <button type="button" (click)="irA('datos')">
+                <ion-icon name="person-outline" aria-hidden="true"></ion-icon>
+                <span>Mis datos</span>
+                <ion-icon name="chevron-forward" aria-hidden="true"></ion-icon>
+              </button>
+            </li>
+            <li>
+              <a routerLink="/apartados">
+                <ion-icon name="bag-handle-outline" aria-hidden="true"></ion-icon>
+                <span>{{ perfil.rol === 'empleado' ? 'Apartados de clientes' : 'Mis apartados' }}</span>
+                <ion-icon name="chevron-forward" aria-hidden="true"></ion-icon>
+              </a>
+            </li>
+            <li>
+              <a routerLink="/aviso" [queryParams]="{ desde: 'perfil' }">
+                <ion-icon name="lock-closed-outline" aria-hidden="true"></ion-icon>
+                <span>Aviso de privacidad</span>
+                <ion-icon name="chevron-forward" aria-hidden="true"></ion-icon>
+              </a>
+            </li>
+            <li>
+              <button type="button" (click)="irA('permisos')">
+                <ion-icon name="key-outline" aria-hidden="true"></ion-icon>
+                <span>Permisos de la app</span>
+                <ion-icon name="chevron-forward" aria-hidden="true"></ion-icon>
+              </button>
+            </li>
+            <li>
+              <button type="button" (click)="irA('arco')">
+                <ion-icon name="shield-checkmark-outline" aria-hidden="true"></ion-icon>
+                <span>Derechos ARCO y cuenta</span>
+                <ion-icon name="chevron-forward" aria-hidden="true"></ion-icon>
+              </button>
+            </li>
+          </ul>
+        </div>
+        <div class="tarjeta" style="padding-top: 18px">
+          <ion-button expand="block" (click)="cerrarSesion()">Cerrar sesión</ion-button>
+        </div>
+      }
+
+      @case ('datos') {
+        <div class="tarjeta">
+          @if (!editando) {
+            <div class="campo-lectura"><label>Nombre completo</label><div>{{ perfil.nombre }}</div></div>
+            <div class="campo-lectura"><label>Correo electrónico</label><div>{{ perfil.correo }}</div></div>
+            <div class="campo-lectura"><label>Teléfono celular</label><div>{{ perfil.telefono || 'Sin registrar' }}</div></div>
+            <div class="campo-lectura"><label>Miembro desde</label><div>{{ perfil.fecha_registro }}</div></div>
+            <div class="campo-lectura">
+              <label>Aviso de privacidad aceptado</label>
+              <div>Versión {{ perfil.version_aviso }} · {{ perfil.fecha_aceptacion }}</div>
+            </div>
+            @if (error) {
+              <p class="error">{{ error }}</p>
+            }
+            <ion-button expand="block" (click)="empezarEdicion()">Editar mis datos</ion-button>
+          } @else {
+            <form (ngSubmit)="guardar()">
+              <ion-input
+                label="Nombre completo"
+                labelPlacement="floating"
+                fill="outline"
+                name="nombre"
+                maxlength="100"
+                [(ngModel)]="nombreEdit"
+              >
+                <ion-icon slot="start" name="person-outline" aria-hidden="true"></ion-icon>
+              </ion-input>
+
+              <ion-input
+                label="Teléfono celular (10 dígitos)"
+                labelPlacement="floating"
+                fill="outline"
+                type="tel"
+                inputmode="numeric"
+                name="telefono"
+                maxlength="14"
+                [(ngModel)]="telefonoEdit"
+                (ionBlur)="tocadoTelefono = true"
+              >
+                <ion-icon slot="start" name="call-outline" aria-hidden="true"></ion-icon>
+              </ion-input>
+              @if (tocadoTelefono && errorTelefono) {
+                <small class="campo-error">{{ errorTelefono }}</small>
+              }
+
+              <ion-input
+                label="Correo electrónico"
+                labelPlacement="floating"
+                fill="outline"
+                [value]="perfil.correo"
+                [disabled]="true"
+              >
+                <ion-icon slot="start" name="mail-outline" aria-hidden="true"></ion-icon>
+              </ion-input>
+              <p class="nota">Tu correo es tu usuario de acceso, por eso no se puede editar aquí.</p>
+
+              @if (error) {
+                <p class="error">{{ error }}</p>
+              }
+
+              <ion-button expand="block" type="submit" [disabled]="guardando">
+                {{ guardando ? 'Guardando...' : 'Guardar cambios' }}
+              </ion-button>
+              <ion-button expand="block" fill="outline" (click)="cancelarEdicion()">Cancelar</ion-button>
+            </form>
+          }
+        </div>
+      }
+
+      @case ('permisos') {
+        <div class="tarjeta">
+          <h2>Permisos de la app</h2>
+          <p class="sub">DRESSY solo pide lo que necesita y te explica para qué antes de pedirlo.</p>
+          @if (!permisosNativos) {
+            <p class="nota">Los permisos del celular se administran en la app instalada en Android.</p>
+          }
+          <ul class="lista-permisos">
+            @for (p of permisos; track p.id) {
+              <li>
+                <ion-icon [name]="p.icono" aria-hidden="true"></ion-icon>
+                <div>
+                  <strong>{{ p.nombre }}</strong>
+                  <small>{{ p.uso }}</small>
+                </div>
+                @if (p.solicitable && p.estado === 'pendiente') {
+                  <ion-button size="small" (click)="solicitarPermiso(p.id)">Permitir</ion-button>
+                } @else {
+                  <span class="estado-permiso" [class]="'estado-permiso ' + p.estado">{{ textoEstado(p.estado) }}</span>
+                }
+              </li>
+            }
+          </ul>
+          <p class="nota">Si negaste un permiso, actívalo en Ajustes > Apps > DRESSY > Permisos.</p>
+        </div>
+      }
+
+      @case ('arco') {
+        <div class="tarjeta">
+          <h2>Tus derechos ARCO</h2>
+          <p class="sub">Así puedes ejercerlos en DRESSY.</p>
+          <ul class="derechos">
+            <li><strong>Acceso</strong><span>Consulta tus datos en "Mis datos".</span></li>
+            <li><strong>Rectificación</strong><span>Corrige tu nombre y teléfono con "Editar mis datos".</span></li>
+            <li><strong>Cancelación</strong><span>Elimina tu cuenta y tus datos con el botón de abajo.</span></li>
+            <li>
+              <strong>Oposición</strong>
+              <span>Escribe a soporte.dressy&#64;correo.com para oponerte a un uso de tus datos.</span>
+            </li>
+          </ul>
+        </div>
+
+        <div class="tarjeta">
+          <h2>Eliminar mi cuenta</h2>
+          <p class="sub">
+            Se borrarán tu cuenta y tus datos personales de forma permanente. Esta acción no se puede deshacer.
+          </p>
+          @if (error) {
+            <p class="error">{{ error }}</p>
+          }
+          <ion-button expand="block" fill="outline" class="peligro" (click)="confirmarEliminacion()">
+            Eliminar mi cuenta
+          </ion-button>
+        </div>
+      }
+    }
+  } @else {
+    <div class="hero hero-chico">
+      <h1 class="marca">DRESSY</h1>
+    </div>
+
+    <div class="tarjeta">
+      @if (cargando) {
+        <p class="sub">Cargando tu perfil...</p>
+      } @else {
+        <p class="error">{{ error || 'No se pudo cargar tu perfil.' }}</p>
+        <ion-button expand="block" (click)="cargar()">Reintentar</ion-button>
+      }
+    </div>
+  }
+</ion-content>
+
+<app-nav-inferior activo="perfil"></app-nav-inferior>

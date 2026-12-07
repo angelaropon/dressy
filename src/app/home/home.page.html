@@ -1,0 +1,174 @@
+<ion-content class="auth-content">
+  @if (!listo) {
+  } @else if (!esEmpleado) {
+    <!-- ===================== CLIENTE ===================== -->
+    <div class="hero">
+      <div class="avatar">{{ inicial }}</div>
+      <p class="saludo">Hola de nuevo,</p>
+      <h1 class="nombre-hero">{{ nombre }}</h1>
+    </div>
+
+    <div class="tarjeta">
+      <h2>Tu clóset DRESSY</h2>
+      <p class="sub">Explora, aparta y recoge en tienda.</p>
+
+      <div class="atajos">
+        <a class="atajo activo" routerLink="/catalogo">
+          <ion-icon name="bag-handle-outline" aria-hidden="true"></ion-icon>
+          <strong>Catálogo</strong>
+          <small>{{ productos().length ? productos().length + ' prendas' : 'Ver prendas' }}</small>
+        </a>
+        <a class="atajo activo" routerLink="/apartados">
+          <ion-icon name="ticket-outline" aria-hidden="true"></ion-icon>
+          <strong>Mis tickets</strong>
+          <small>Con código QR</small>
+        </a>
+      </div>
+      <ng-container *ngTemplateOutlet="climaTpl"></ng-container>
+    </div>
+
+    <!-- Último apartado activo -->
+    @if (ultimoApartado(); as a) {
+      <section class="seccion-inicio">
+        <h3>Tu apartado</h3>
+        <a class="apartado-destacado" [routerLink]="['/ticket', a.folio]">
+          <img [src]="cloudinary.optimizar(a.imagen_url, 200)" [alt]="a.producto" (error)="fotoRespaldo($event)" />
+          <div>
+            <strong>{{ a.producto }}</strong>
+            <small>{{ a.folio }} · Recoge antes del {{ a.fecha_limite }}</small>
+            <span [class]="claseEstado(a.estado)">{{ a.estado }}</span>
+          </div>
+          <ion-icon name="chevron-forward" aria-hidden="true"></ion-icon>
+        </a>
+      </section>
+    }
+
+    <!-- Categorías -->
+    @if (categorias().length) {
+      <section class="seccion-inicio">
+        <div class="titulo-seccion">
+          <h3>Categorías</h3>
+          <a routerLink="/catalogo">Ver todo</a>
+        </div>
+        <div class="carrusel categorias-inicio">
+          @for (c of categorias(); track c.id) {
+            <button type="button" class="categoria-chip" (click)="verCategoria(c.id)">
+              <img [src]="cloudinary.optimizar(c.foto, 160)" [alt]="c.nombre" (error)="fotoRespaldo($event)" />
+              <strong>{{ c.nombre }}</strong>
+              <small>{{ c.total }} {{ c.total === 1 ? 'prenda' : 'prendas' }}</small>
+            </button>
+          }
+        </div>
+      </section>
+    }
+
+    <!-- Novedades -->
+    @if (novedades().length) {
+      <section class="seccion-inicio">
+        <div class="titulo-seccion">
+          <h3>Novedades</h3>
+          <a routerLink="/catalogo">Ver todo</a>
+        </div>
+        <div class="carrusel">
+          @for (p of novedades(); track p.id_producto) {
+            <a class="mini-producto" [routerLink]="['/producto', p.id_producto]">
+              <img [src]="cloudinary.optimizar(p.imagen_url, 300)" [alt]="p.nombre" loading="lazy" (error)="fotoRespaldo($event)" />
+              <strong>{{ p.nombre }}</strong>
+              <span>{{ p.precio | currency: 'MXN' : 'symbol-narrow' }}</span>
+            </a>
+          }
+        </div>
+      </section>
+    } @else if (cargandoDatos()) {
+      <div class="vacio"><ion-spinner name="crescent"></ion-spinner></div>
+    }
+
+  } @else {
+    <!-- ===================== EMPLEADO ===================== -->
+    <div class="panel-cabecera">
+      <ion-icon name="storefront-outline" aria-hidden="true"></ion-icon>
+      <h1>Panel de tienda</h1>
+      <p>Hola, {{ nombre }}. Gestiona el catálogo y los apartados.</p>
+    </div>
+
+    <div class="resumen-tienda">
+      <a routerLink="/apartados" class="dato">
+        <ion-icon name="time-outline" aria-hidden="true"></ion-icon>
+        <strong>{{ pendientes().length }}</strong>
+        <small>Pendientes</small>
+      </a>
+      <a routerLink="/apartados" class="dato">
+        <ion-icon name="checkmark-done-outline" aria-hidden="true"></ion-icon>
+        <strong>{{ listos() }}</strong>
+        <small>Listos</small>
+      </a>
+      <a routerLink="/catalogo" class="dato">
+        <ion-icon name="shirt-outline" aria-hidden="true"></ion-icon>
+        <strong>{{ productos().length }}</strong>
+        <small>Prendas</small>
+      </a>
+    </div>
+
+    <div class="tarjeta sin-hero">
+      <div class="atajos">
+        <a class="atajo activo" routerLink="/catalogo">
+          <ion-icon name="shirt-outline" aria-hidden="true"></ion-icon>
+          <strong>Catálogo</strong>
+          <small>Ver y editar</small>
+        </a>
+        <a class="atajo activo" routerLink="/apartados">
+          <ion-icon name="receipt-outline" aria-hidden="true"></ion-icon>
+          <strong>Apartados</strong>
+          <small>De clientes</small>
+        </a>
+        <button type="button" class="atajo activo ancho escanear" (click)="escanear()">
+          <ion-icon name="qr-code-outline" aria-hidden="true"></ion-icon>
+          <strong>Escanear ticket</strong>
+          <small>Lee el QR del cliente para entregar su apartado</small>
+        </button>
+        <a class="atajo activo ancho" routerLink="/admin/producto/nuevo">
+          <ion-icon name="add" aria-hidden="true"></ion-icon>
+          <strong>Nuevo producto</strong>
+          <small>Alta en catálogo</small>
+        </a>
+      </div>
+      <ng-container *ngTemplateOutlet="climaTpl"></ng-container>
+    </div>
+
+    @if (pendientes().length) {
+      <section class="seccion-inicio">
+        <div class="titulo-seccion">
+          <h3>Por preparar</h3>
+          <a routerLink="/apartados">Ver todos</a>
+        </div>
+        @for (a of pendientes().slice(0, 3); track a.folio) {
+          <a class="apartado-destacado" [routerLink]="['/ticket', a.folio]">
+            <img [src]="cloudinary.optimizar(a.imagen_url, 200)" [alt]="a.producto" (error)="fotoRespaldo($event)" />
+            <div>
+              <strong>{{ a.producto }}</strong>
+              <small>{{ a.cliente }} · Talla {{ a.talla }} · {{ a.color }} · ×{{ a.cantidad }}</small>
+              <small>{{ a.folio }} · Apartado el {{ a.fecha_apartado }}</small>
+            </div>
+            <ion-icon name="chevron-forward" aria-hidden="true"></ion-icon>
+          </a>
+        }
+      </section>
+    }
+
+  }
+
+  <ng-template #climaTpl>
+    @if (clima(); as c) {
+      <div class="clima">
+        <span class="clima-emoji">{{ c.emoji }}</span>
+        <div>
+          <strong>{{ c.temperatura }}°C · {{ c.descripcion }}</strong>
+          <small>{{ c.ciudad }} · {{ c.sugerencia }}</small>
+        </div>
+      </div>
+      <p class="credito" style="margin: 0">Clima: <a href="https://open-meteo.com" target="_blank">Open-Meteo</a></p>
+    }
+  </ng-template>
+</ion-content>
+
+<app-nav-inferior activo="inicio"></app-nav-inferior>

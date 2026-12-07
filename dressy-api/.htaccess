@@ -1,0 +1,24 @@
+# ============================================================
+#  DRESSY API · Configuración de seguridad del servidor (Apache)
+# ============================================================
+
+# Algunos hostings (como alwaysdata) no pasan el encabezado Authorization a PHP
+<IfModule mod_setenvif.c>
+  SetEnvIf Authorization "(.+)" HTTP_AUTHORIZATION=$1
+</IfModule>
+
+# Sin listado de carpetas
+Options -Indexes
+
+# Forzar HTTPS en el servidor público (en XAMPP local no aplica)
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteCond %{HTTPS} off
+  RewriteCond %{HTTP_HOST} !^(localhost|127\.0\.0\.1)(:\d+)?$ [NC]
+  RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
+</IfModule>
+
+# Bloquear archivos ocultos, respaldos, SQL, logs y configuración
+<FilesMatch "(^\.|\.(sql|log|ini|bak|md|txt|json|lock|dist)$)">
+  Require all denied
+</FilesMatch>

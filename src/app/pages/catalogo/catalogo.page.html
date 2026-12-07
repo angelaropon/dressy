@@ -1,0 +1,87 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/home" text=""></ion-back-button>
+    </ion-buttons>
+    <ion-title>Catálogo</ion-title>
+  </ion-toolbar>
+  <ion-toolbar>
+    <ion-searchbar
+      placeholder="Buscar prenda"
+      [(ngModel)]="busqueda"
+      [debounce]="400"
+      maxlength="60"
+      (ionInput)="cargar()"
+    ></ion-searchbar>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="auth-content">
+  <ion-refresher slot="fixed" (ionRefresh)="cargar($event)">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+
+  <div class="chips">
+    <ion-chip [class.activo]="categoriaSel() === 0" (click)="elegirCategoria(0)">Todo</ion-chip>
+    @for (c of categorias(); track c.id_categoria) {
+      <ion-chip [class.activo]="categoriaSel() === c.id_categoria" (click)="elegirCategoria(c.id_categoria)">
+        {{ c.nombre }}
+      </ion-chip>
+    }
+  </div>
+
+  @if (error()) {
+    <div class="tarjeta"><p class="error">{{ error() }}</p>
+      <ion-button expand="block" (click)="cargar()">Reintentar</ion-button>
+    </div>
+  }
+
+  @if (cargando() && !productos().length) {
+    <div class="vacio"><ion-spinner name="crescent"></ion-spinner></div>
+  } @else if (!error() && !productos().length) {
+    <div class="vacio">
+      <span>🔍</span>
+      <p>No encontramos prendas con ese filtro.</p>
+    </div>
+  }
+
+  <div class="grid-productos">
+    @for (p of productos(); track p.id_producto) {
+      <article class="producto-card" [routerLink]="['/producto', p.id_producto]">
+        <img [src]="cloudinary.optimizar(p.imagen_url, 400)" (error)="fotoRespaldo($event)" [alt]="p.nombre" loading="lazy" />
+        @if (!p.stock_total) {
+          <span class="etiqueta-agotado">Agotado</span>
+        }
+        @if (esEmpleado()) {
+          <button type="button" class="btn-editar" (click)="editar($event, p)" aria-label="Editar">
+            <ion-icon name="create-outline"></ion-icon>
+          </button>
+        } @else {
+          <button
+            type="button"
+            class="btn-corazon"
+            [class.activo]="favoritos.es(p.id_producto)"
+            (click)="alternarFavorito($event, p.id_producto)"
+            [attr.aria-label]="favoritos.es(p.id_producto) ? 'Quitar de favoritos' : 'Agregar a favoritos'"
+          >
+            <ion-icon [name]="favoritos.es(p.id_producto) ? 'heart' : 'heart-outline'"></ion-icon>
+          </button>
+        }
+        <div class="info">
+          <h3>{{ p.nombre }}</h3>
+          <strong>{{ p.precio | currency: 'MXN' : 'symbol-narrow' }}</strong>
+        </div>
+      </article>
+    }
+  </div>
+
+  @if (esEmpleado()) {
+    <ion-fab slot="fixed" vertical="bottom" horizontal="end">
+      <ion-fab-button routerLink="/admin/producto/nuevo" aria-label="Nuevo producto">
+        <ion-icon name="add"></ion-icon>
+      </ion-fab-button>
+    </ion-fab>
+  }
+</ion-content>
+
+<app-nav-inferior activo="catalogo"></app-nav-inferior>
